@@ -131,6 +131,7 @@
       (lib.mkIf full {
         packages = [
           godot
+          graphviz
           musescore
           wireshark
         ];

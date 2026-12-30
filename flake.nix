@@ -1,7 +1,7 @@
 {
   inputs = {
     modules.url = "github:speelbarrow/nix/26.11";
-    nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-26.11-darwin";
+    nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-26.11";
     nix-darwin = {
       inputs.nixpkgs.follows = "nixpkgs";
       url = "github:nix-darwin/nix-darwin/nix-darwin-26.11";

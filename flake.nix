@@ -1,17 +1,14 @@
-let
-  stateVersion = "26.11";
-in
 {
   inputs = {
-    modules.url = "github:speelbarrow/nix/${stateVersion}";
-    nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-${stateVersion}-darwin";
+    modules.url = "github:speelbarrow/nix/26.11";
+    nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-26.11-darwin";
     nix-darwin = {
       inputs.nixpkgs.follows = "nixpkgs";
-      url = "github:nix-darwin/nix-darwin/nix-darwin-${stateVersion}";
+      url = "github:nix-darwin/nix-darwin/nix-darwin-26.11";
     };
     home-manager = {
       inputs.nixpkgs.follows = "nixpkgs";
-      url = "github:nix-community/home-manager/release-${stateVersion}";
+      url = "github:nix-community/home-manager/release-26.11";
     };
 
   };
@@ -23,6 +20,9 @@ in
       nix-darwin,
       ...
     }:
+    let
+      stateVersion = "26.11";
+    in
     {
       configuration = nix-darwin.lib.darwinSystem {
         modules = [

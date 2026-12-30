@@ -1,39 +1,48 @@
+let
+  stateVersion = "26.11";
+in
 {
   inputs = {
-    modules.url = "github:speelbarrow/nix/26.05";
-    nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-26.05-darwin";
+    modules.url = "github:speelbarrow/nix/${stateVersion}";
+    nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-${stateVersion}-darwin";
     nix-darwin = {
       inputs.nixpkgs.follows = "nixpkgs";
-      url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
+      url = "github:nix-darwin/nix-darwin/nix-darwin-${stateVersion}";
     };
     home-manager = {
       inputs.nixpkgs.follows = "nixpkgs";
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-${stateVersion}";
     };
 
   };
 
-  outputs = inputs @ { modules, home-manager, nix-darwin, ... }: let
-    stateVersion = "26.05";
-  in {
-    configuration = nix-darwin.lib.darwinSystem {
-      modules = [
-        modules.outputs.configuration
-        ({ ... }: {
-          nixpkgs = {
-            config.allowUnfree = true;
-            system = "aarch64-darwin";
-          };
-        })
-        home-manager.darwinModules.home-manager {
-          users.users.speelbarrow.home = "/Users/speelbarrow";
-          home-manager = modules.outputs.home-manager { 
-            full = true;
-            inherit stateVersion; 
-          };
-        }
-      ];
-      specialArgs = { inherit inputs stateVersion; };
+  outputs =
+    inputs@{
+      modules,
+      home-manager,
+      nix-darwin,
+      ...
+    }:
+    {
+      configuration = nix-darwin.lib.darwinSystem {
+        modules = [
+          modules.outputs.configuration
+          ({ ... }: {
+            nixpkgs = {
+              config.allowUnfree = true;
+              system = "aarch64-darwin";
+            };
+          })
+          home-manager.darwinModules.home-manager
+          {
+            users.users.speelbarrow.home = "/Users/speelbarrow";
+            home-manager = modules.outputs.home-manager {
+              full = true;
+              inherit stateVersion;
+            };
+          }
+        ];
+        specialArgs = { inherit inputs stateVersion; };
+      };
     };
-  };
 }

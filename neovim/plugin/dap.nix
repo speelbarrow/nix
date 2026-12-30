@@ -21,9 +21,10 @@
                 dap.adapters.lldb = {
                   type = "executable",
                   command = ${
-                    if pkgs.stdenv.isDarwin 
-                    then "vim.fn.system('xcrun -f lldb-dap'):gsub('%s+', '')"
-                    else "\"" + pkgs.lldb.outPath + "/bin/lldb-dap\""
+                    if pkgs.stdenv.hostPlatform.isDarwin then
+                      "vim.fn.system('xcrun -f lldb-dap'):gsub('%s+', '')"
+                    else
+                      "\"" + pkgs.lldb.outPath + "/bin/lldb-dap\""
                   },
                   name = "lldb",
                 }

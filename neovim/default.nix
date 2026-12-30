@@ -1,4 +1,10 @@
-{ pkgs, lib, nixvim, ... }: {
+{
+  pkgs,
+  lib,
+  nixvim,
+  ...
+}:
+{
   imports = [
     nixvim.homeModules.nixvim
     ./file.nix
@@ -43,12 +49,12 @@
               ];
             };
         }
-        // lib.optionalAttrs pkgs.stdenv.isDarwin {
+        // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
           frame = "transparent";
         }
       );
     };
-    nixvim = {	
+    nixvim = {
       enable = true;
 
       defaultEditor = true;

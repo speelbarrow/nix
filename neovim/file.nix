@@ -1,13 +1,19 @@
-{ pkgs, lib, ... }: let
-  indent = count: filetypes: builtins.listToAttrs (map (filetype: {
-    name = "after/ftplugin/${filetype}.lua";
-    value.localOpts = {
-      shiftwidth = count;
-      softtabstop = count;
-      tabstop = count;
-    };
-  }) filetypes);
-in {
+{ pkgs, lib, ... }:
+let
+  indent =
+    count: filetypes:
+    builtins.listToAttrs (
+      map (filetype: {
+        name = "after/ftplugin/${filetype}.lua";
+        value.localOpts = {
+          shiftwidth = count;
+          softtabstop = count;
+          tabstop = count;
+        };
+      }) filetypes
+    );
+in
+{
   programs.nixvim = {
     extraFiles = {
       "after/plugin/inspect.lua".source = ./inspect.lua;
@@ -18,7 +24,12 @@ in {
           vim.g.neovide_underline_stroke_scale = 2
           vim.o.winblend = 15
           vim.o.pumblend = 10
-          ${if pkgs.stdenv.isDarwin then "vim.g.neovide_input_macos_option_key_is_meta = 'both'" else ""}
+          ${
+            if pkgs.stdenv.hostPlatform.isDarwin then
+              "vim.g.neovide_input_macos_option_key_is_meta = 'both'"
+            else
+              ""
+          }
         end
       '';
       "after/ftplugin/nix.lua".text = lib.mkBefore ''

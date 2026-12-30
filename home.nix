@@ -14,7 +14,7 @@
     overlays = [
       (self: super: {
         calibre =
-          if super.stdenv.isDarwin then
+          if super.stdenv.hostPlatform.isDarwin then
             super.stdenv.mkDerivation rec {
               inherit (super.calibre) name version;
               meta = {
@@ -30,7 +30,7 @@
               };
               src = super.fetchurl {
                 url = "https://download.calibre-ebook.com/${version}/calibre-${version}.dmg";
-                hash = "sha256-ovglE4ZF6inZ93p4wXchbA24VfoMe5k6FqziMMBP49Q=";
+                hash = "sha256-/atL0UAJlsOBhFt6lQJvlr2faL/saM89Sa/UWLRxeEI=";
               };
               nativeBuildInputs = [ super._7zz ];
               unpackCmd = "7zz x -snld \"$curSrc\"";
@@ -48,20 +48,20 @@
             super.calibre;
         godot =
           with pkgs;
-          if super.stdenv.isDarwin then
+          if super.stdenv.hostPlatform.isDarwin then
             stdenv.mkDerivation rec {
               inherit (super.godot)
                 man
                 name
+                version
                 ;
-              version = "4.7.1-stable";
               meta = super.godot.meta // {
                 changelog = "https://github.com/godotengine/godot/releases/tag/${version}";
                 name = "godot-${version}";
               };
               src = fetchurl {
                 url = "https://godot-releases.nbg1.your-objectstorage.com/${version}/Godot_v${version}_macos.universal.zip";
-                hash = "sha256-iXy3+XmXlscXrnXzFEau2IPckrHWw7M9iTzHhD//L6k=";
+                hash = "sha256-xYok4x1yC+nWL2DLVifE5pX7cvIbDP4bycyqmjs7pj4=";
               };
               nativeBuildInputs = [ unzip ];
               sourceRoot = ".";
@@ -74,15 +74,6 @@
             }
           else
             super.godot;
-        yt-dlp = super.yt-dlp.overrideAttrs rec {
-          version = "2026.08.19";
-          src = self.fetchFromGitHub {
-            owner = "yt-dlp";
-            repo = "yt-dlp";
-            tag = version;
-            hash = "sha256-BM5ZeGTmHq+1xH6G/zsuCtjLgYgfRA11ya0zIHK5p4g=";
-          };
-        };
       })
     ];
   };
@@ -108,8 +99,10 @@
         ];
         inherit stateVersion;
       }
-      (lib.mkIf stdenv.isDarwin {
+      (lib.mkIf stdenv.hostPlatform.isDarwin {
         packages = [
+          container
+          /*
           (container.overrideAttrs (self: rec {
             version = "1.1.0";
             src = fetchurl {
@@ -124,6 +117,7 @@
                 --set-default CONTAINER_INSTALL_ROOT "$out"
             '';
           }))
+          */
           darwin.libiconv
         ];
         sessionVariables.LIBRARY_PATH = "${darwin.libiconv}/lib";
@@ -142,7 +136,7 @@
     calibre.enable = lib.mkIf full true;
     git = {
       enable = true;
-      ignores = if pkgs.stdenv.isDarwin then [ ".DS_Store" ] else [ ];
+      ignores = if pkgs.stdenv.hostPlatform.isDarwin then [ ".DS_Store" ] else [ ];
       settings = {
         core.editor = "nvim";
         init.defaultBranch = "main";
@@ -167,34 +161,36 @@
     };
     ghostty = {
       enable = true;
-      package = with pkgs; if stdenv.isDarwin then ghostty-bin else ghostty;
+      package = with pkgs; if stdenv.hostPlatform.isDarwin then ghostty-bin else ghostty;
       enableZshIntegration = true;
-      settings = with lib; mkMerge [
-        {
-          font-family = "JetBrainsMono Nerd Font";
-          font-style-bold = "ExtraBold";
-          font-style-bold-italic = "ExtraBold-Italic";
-          font-size = 14;
-          font-synthetic-style = false;
-          theme = "Dracula+";
-          cursor-style = "underline";
-          cursor-click-to-move = true;
-          background-opacity = 0.9;
-          window-padding-balance = true;
-          quit-after-last-window-closed = true;
-          shell-integration-features = "no-cursor,ssh-terminfo";
-          bold-is-bright = true;
-          auto-update = "off";
-          keybind = [
-            "f1=set_font_size:10"
-            "f2=set_font_size:14"
-            "f3=set_font_size:18"
-          ];
-        }
-        (mkIf pkgs.stdenv.isDarwin {
-          macos-option-as-alt = true;
-        })
-      ];
+      settings =
+        with lib;
+        mkMerge [
+          {
+            font-family = "JetBrainsMono Nerd Font";
+            font-style-bold = "ExtraBold";
+            font-style-bold-italic = "ExtraBold-Italic";
+            font-size = 14;
+            font-synthetic-style = false;
+            theme = "Dracula+";
+            cursor-style = "underline";
+            cursor-click-to-move = true;
+            background-opacity = 0.9;
+            window-padding-balance = true;
+            quit-after-last-window-closed = true;
+            shell-integration-features = "no-cursor,ssh-terminfo";
+            bold-is-bright = true;
+            auto-update = "off";
+            keybind = [
+              "f1=set_font_size:10"
+              "f2=set_font_size:14"
+              "f3=set_font_size:18"
+            ];
+          }
+          (mkIf pkgs.stdenv.hostPlatform.isDarwin {
+            macos-option-as-alt = true;
+          })
+        ];
     };
     ripgrep.enable = true;
     vesktop.enable = true;
@@ -216,7 +212,7 @@
             DRACULA_TIME_FORMAT = "%-I:%M:%S %p";
             ZSH_THEME = "dracula";
           }
-          (mkIf pkgs.stdenv.isLinux { DEBIAN_PREVENT_KEYBOARD_CHANGES = "yes"; })
+          (mkIf pkgs.stdenv.hostPlatform.isLinux { DEBIAN_PREVENT_KEYBOARD_CHANGES = "yes"; })
         ];
       plugins = [
         {

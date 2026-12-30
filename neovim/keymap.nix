@@ -40,7 +40,7 @@ in
         # copy/paste
         (
           let
-            modifier = if pkgs.stdenv.isDarwin then "D" else "C";
+            modifier = if pkgs.stdenv.hostPlatform.isDarwin then "D" else "C";
             paste = "<${modifier}-v>";
           in
           [
